@@ -1,0 +1,4 @@
+key,model,accuracy,precision,recall,f1,roc_auc,train_seconds
+decision_tree,Decision Tree (paper reproduction),0.9389,0.9389,0.9389,0.9389,0.9506,9.07
+naive_bayes,Gaussian Naive Bayes (paper reproduction),0.4598,0.6463,0.4598,0.4176,0.781,0.99
+proposed_tree,Proposed: Decision Tree + engineered distances,0.9531,0.9531,0.9531,0.9531,0.9624,12.32

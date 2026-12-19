@@ -1,0 +1,27 @@
+{
+  "api": "http://127.0.0.1:8080",
+  "records": 700,
+  "models": {
+    "decision_tree": {
+      "same_class": 700,
+      "max_abs_probability_difference": 0.0,
+      "latency_ms_median": 13.68,
+      "latency_ms_p95": 17.82,
+      "latency_ms_first_request": null
+    },
+    "naive_bayes": {
+      "same_class": 700,
+      "max_abs_probability_difference": 5e-05,
+      "latency_ms_median": 1.15,
+      "latency_ms_p95": 1.93,
+      "latency_ms_first_request": null
+    },
+    "proposed_tree": {
+      "same_class": 700,
+      "max_abs_probability_difference": 0.0,
+      "latency_ms_median": 9.79,
+      "latency_ms_p95": 13.7,
+      "latency_ms_first_request": null
+    }
+  }
+}

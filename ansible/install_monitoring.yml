@@ -1,0 +1,66 @@
+# Installs and verifies the same diagnostic tools (curl, htop, net-tools) in EVERY running
+# application container in one run. Idempotent: a second run reports changed=0.
+#
+#   ansible-galaxy collection install -r ansible/requirements.yml
+#   ansible-playbook -i ansible/inventory.ini ansible/install_monitoring.yml
+#
+# The containers are minimal images without Python, so tasks use the raw module with
+# "check first, install only if missing" shell logic and explicit changed_when rules.
+- name: Install monitoring and diagnostic packages in all app containers
+  hosts: app_containers
+  gather_facts: false
+  vars:
+    monitoring_tools: [curl, htop, netstat]     # netstat is provided by the net-tools package
+    apt_packages: "curl htop net-tools procps"
+    apk_packages: "curl htop net-tools procps"
+
+  tasks:
+    - name: Check the container is reachable
+      ansible.builtin.raw: echo "reachable as $(id -un) on $(hostname)"
+      changed_when: false
+
+    - name: Install packages with apt (Debian/Ubuntu-based PHP and database containers)
+      when: pkg_manager == 'apt'
+      ansible.builtin.raw: |
+        if command -v curl >/dev/null && command -v htop >/dev/null && command -v netstat >/dev/null; then
+          echo "ALREADY_INSTALLED"
+        else
+          apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends {{ apt_packages }} >/dev/null
+          rm -rf /var/lib/apt/lists/*
+          echo "INSTALLED"
+        fi
+      register: apt_result
+      changed_when: "'INSTALLED' in apt_result.stdout and 'ALREADY_INSTALLED' not in apt_result.stdout"
+
+    - name: Install packages with apk (Alpine-based Nginx container)
+      when: pkg_manager == 'apk'
+      ansible.builtin.raw: |
+        if command -v curl >/dev/null && command -v htop >/dev/null && command -v netstat >/dev/null; then
+          echo "ALREADY_INSTALLED"
+        else
+          apk add --no-cache {{ apk_packages }} >/dev/null
+          echo "INSTALLED"
+        fi
+      register: apk_result
+      changed_when: "'INSTALLED' in apk_result.stdout and 'ALREADY_INSTALLED' not in apk_result.stdout"
+
+    - name: Verify every tool is installed
+      ansible.builtin.raw: |
+        for t in {{ monitoring_tools | join(' ') }}; do command -v "$t" >/dev/null || { echo "MISSING $t"; exit 1; }; done
+        echo "curl: $(curl --version | head -n1)"
+        echo "htop: $(htop --version | head -n1)"
+        echo "listening ports:"; netstat -tln | tail -n +3
+      register: verify
+      changed_when: false
+
+    - name: Health check from inside the container (health_cmd comes from the inventory)
+      ansible.builtin.raw: "{{ health_cmd }}"
+      register: health
+      changed_when: false
+
+    - name: Report
+      ansible.builtin.debug:
+        msg:
+          - "{{ inventory_hostname }}"
+          - "{{ verify.stdout_lines }}"
+          - "health: {{ health.stdout | trim }}"

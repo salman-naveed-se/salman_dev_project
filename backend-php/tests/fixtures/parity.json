@@ -1,0 +1,922 @@
+[
+ {
+  "input": {
+   "Elevation": 3157,
+   "Aspect": 37,
+   "Slope": 12,
+   "Horizontal_Distance_To_Hydrology": 711,
+   "Vertical_Distance_To_Hydrology": 30,
+   "Horizontal_Distance_To_Roadways": 2230,
+   "Hillshade_9am": 219,
+   "Hillshade_Noon": 213,
+   "Hillshade_3pm": 127,
+   "Horizontal_Distance_To_Fire_Points": 3187,
+   "Wilderness_Area": 2,
+   "Soil_Type": 30
+  },
+  "true_class": 1,
+  "expected": {
+   "decision_tree": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "naive_bayes": [
+    0.995973,
+    0.004026,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "proposed_tree": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ {
+  "input": {
+   "Elevation": 3196,
+   "Aspect": 330,
+   "Slope": 26,
+   "Horizontal_Distance_To_Hydrology": 309,
+   "Vertical_Distance_To_Hydrology": 83,
+   "Horizontal_Distance_To_Roadways": 1409,
+   "Hillshade_9am": 149,
+   "Hillshade_Noon": 199,
+   "Hillshade_3pm": 184,
+   "Horizontal_Distance_To_Fire_Points": 2938,
+   "Wilderness_Area": 0,
+   "Soil_Type": 29
+  },
+  "true_class": 1,
+  "expected": {
+   "decision_tree": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "naive_bayes": [
+    0.10362,
+    0.785164,
+    0.0,
+    0.0,
+    0.111216,
+    0.0,
+    0.0
+   ],
+   "proposed_tree": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ {
+  "input": {
+   "Elevation": 3044,
+   "Aspect": 146,
+   "Slope": 11,
+   "Horizontal_Distance_To_Hydrology": 703,
+   "Vertical_Distance_To_Hydrology": 118,
+   "Horizontal_Distance_To_Roadways": 5833,
+   "Hillshade_9am": 235,
+   "Hillshade_Noon": 239,
+   "Hillshade_3pm": 133,
+   "Horizontal_Distance_To_Fire_Points": 3127,
+   "Wilderness_Area": 0,
+   "Soil_Type": 28
+  },
+  "true_class": 2,
+  "expected": {
+   "decision_tree": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "naive_bayes": [
+    0.897706,
+    0.102267,
+    0.0,
+    0.0,
+    1e-06,
+    0.0,
+    2.6e-05
+   ],
+   "proposed_tree": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ {
+  "input": {
+   "Elevation": 3406,
+   "Aspect": 331,
+   "Slope": 31,
+   "Horizontal_Distance_To_Hydrology": 30,
+   "Vertical_Distance_To_Hydrology": 9,
+   "Horizontal_Distance_To_Roadways": 3045,
+   "Hillshade_9am": 135,
+   "Hillshade_Noon": 186,
+   "Hillshade_3pm": 182,
+   "Horizontal_Distance_To_Fire_Points": 2089,
+   "Wilderness_Area": 0,
+   "Soil_Type": 38
+  },
+  "true_class": 1,
+  "expected": {
+   "decision_tree": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "naive_bayes": [
+    1e-06,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.999999
+   ],
+   "proposed_tree": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ {
+  "input": {
+   "Elevation": 3064,
+   "Aspect": 167,
+   "Slope": 12,
+   "Horizontal_Distance_To_Hydrology": 60,
+   "Vertical_Distance_To_Hydrology": 12,
+   "Horizontal_Distance_To_Roadways": 503,
+   "Hillshade_9am": 230,
+   "Hillshade_Noon": 244,
+   "Hillshade_3pm": 144,
+   "Horizontal_Distance_To_Fire_Points": 771,
+   "Wilderness_Area": 2,
+   "Soil_Type": 22
+  },
+  "true_class": 2,
+  "expected": {
+   "decision_tree": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "naive_bayes": [
+    0.994478,
+    0.0012,
+    0.0,
+    0.0,
+    0.004307,
+    0.0,
+    1.5e-05
+   ],
+   "proposed_tree": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ {
+  "input": {
+   "Elevation": 2962,
+   "Aspect": 34,
+   "Slope": 12,
+   "Horizontal_Distance_To_Hydrology": 85,
+   "Vertical_Distance_To_Hydrology": 7,
+   "Horizontal_Distance_To_Roadways": 3860,
+   "Hillshade_9am": 218,
+   "Hillshade_Noon": 214,
+   "Hillshade_3pm": 130,
+   "Horizontal_Distance_To_Fire_Points": 5001,
+   "Wilderness_Area": 0,
+   "Soil_Type": 28
+  },
+  "true_class": 2,
+  "expected": {
+   "decision_tree": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "naive_bayes": [
+    0.794627,
+    0.205203,
+    0.0,
+    0.0,
+    0.00017,
+    0.0,
+    0.0
+   ],
+   "proposed_tree": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ {
+  "input": {
+   "Elevation": 3021,
+   "Aspect": 276,
+   "Slope": 11,
+   "Horizontal_Distance_To_Hydrology": 607,
+   "Vertical_Distance_To_Hydrology": -47,
+   "Horizontal_Distance_To_Roadways": 1844,
+   "Hillshade_9am": 191,
+   "Hillshade_Noon": 242,
+   "Hillshade_3pm": 191,
+   "Horizontal_Distance_To_Fire_Points": 2279,
+   "Wilderness_Area": 2,
+   "Soil_Type": 30
+  },
+  "true_class": 2,
+  "expected": {
+   "decision_tree": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "naive_bayes": [
+    0.992133,
+    0.007842,
+    0.0,
+    0.0,
+    2.5e-05,
+    0.0,
+    0.0
+   ],
+   "proposed_tree": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ {
+  "input": {
+   "Elevation": 2960,
+   "Aspect": 337,
+   "Slope": 15,
+   "Horizontal_Distance_To_Hydrology": 360,
+   "Vertical_Distance_To_Hydrology": 39,
+   "Horizontal_Distance_To_Roadways": 1626,
+   "Hillshade_9am": 186,
+   "Hillshade_Noon": 218,
+   "Hillshade_3pm": 171,
+   "Horizontal_Distance_To_Fire_Points": 474,
+   "Wilderness_Area": 2,
+   "Soil_Type": 30
+  },
+  "true_class": 2,
+  "expected": {
+   "decision_tree": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "naive_bayes": [
+    0.988526,
+    0.011089,
+    0.0,
+    0.0,
+    0.000385,
+    0.0,
+    0.0
+   ],
+   "proposed_tree": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ {
+  "input": {
+   "Elevation": 3022,
+   "Aspect": 237,
+   "Slope": 21,
+   "Horizontal_Distance_To_Hydrology": 391,
+   "Vertical_Distance_To_Hydrology": 188,
+   "Horizontal_Distance_To_Roadways": 1040,
+   "Hillshade_9am": 177,
+   "Hillshade_Noon": 253,
+   "Hillshade_3pm": 208,
+   "Horizontal_Distance_To_Fire_Points": 573,
+   "Wilderness_Area": 2,
+   "Soil_Type": 12
+  },
+  "true_class": 2,
+  "expected": {
+   "decision_tree": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "naive_bayes": [
+    0.0,
+    0.000339,
+    0.0,
+    0.0,
+    0.999579,
+    8.2e-05,
+    0.0
+   ],
+   "proposed_tree": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ {
+  "input": {
+   "Elevation": 3227,
+   "Aspect": 61,
+   "Slope": 11,
+   "Horizontal_Distance_To_Hydrology": 685,
+   "Vertical_Distance_To_Hydrology": 88,
+   "Horizontal_Distance_To_Roadways": 3166,
+   "Hillshade_9am": 229,
+   "Hillshade_Noon": 218,
+   "Hillshade_3pm": 121,
+   "Horizontal_Distance_To_Fire_Points": 2809,
+   "Wilderness_Area": 2,
+   "Soil_Type": 31
+  },
+  "true_class": 2,
+  "expected": {
+   "decision_tree": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "naive_bayes": [
+    0.750769,
+    0.013215,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.236016
+   ],
+   "proposed_tree": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ {
+  "input": {
+   "Elevation": 3128,
+   "Aspect": 219,
+   "Slope": 12,
+   "Horizontal_Distance_To_Hydrology": 277,
+   "Vertical_Distance_To_Hydrology": -14,
+   "Horizontal_Distance_To_Roadways": 2554,
+   "Hillshade_9am": 206,
+   "Hillshade_Noon": 251,
+   "Hillshade_3pm": 180,
+   "Horizontal_Distance_To_Fire_Points": 582,
+   "Wilderness_Area": 2,
+   "Soil_Type": 31
+  },
+  "true_class": 2,
+  "expected": {
+   "decision_tree": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "naive_bayes": [
+    0.966075,
+    0.028707,
+    0.0,
+    0.0,
+    1.4e-05,
+    0.0,
+    0.005205
+   ],
+   "proposed_tree": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ {
+  "input": {
+   "Elevation": 3190,
+   "Aspect": 195,
+   "Slope": 8,
+   "Horizontal_Distance_To_Hydrology": 242,
+   "Vertical_Distance_To_Hydrology": 31,
+   "Horizontal_Distance_To_Roadways": 953,
+   "Hillshade_9am": 219,
+   "Hillshade_Noon": 247,
+   "Hillshade_3pm": 163,
+   "Horizontal_Distance_To_Fire_Points": 255,
+   "Wilderness_Area": 2,
+   "Soil_Type": 22
+  },
+  "true_class": 1,
+  "expected": {
+   "decision_tree": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "naive_bayes": [
+    0.999215,
+    0.000583,
+    0.0,
+    0.0,
+    2.2e-05,
+    0.0,
+    0.00018
+   ],
+   "proposed_tree": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ {
+  "input": {
+   "Elevation": 2759,
+   "Aspect": 95,
+   "Slope": 8,
+   "Horizontal_Distance_To_Hydrology": 150,
+   "Vertical_Distance_To_Hydrology": 10,
+   "Horizontal_Distance_To_Roadways": 1057,
+   "Hillshade_9am": 233,
+   "Hillshade_Noon": 229,
+   "Hillshade_3pm": 128,
+   "Horizontal_Distance_To_Fire_Points": 2357,
+   "Wilderness_Area": 2,
+   "Soil_Type": 10
+  },
+  "true_class": 2,
+  "expected": {
+   "decision_tree": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "naive_bayes": [
+    0.0,
+    3e-06,
+    0.016739,
+    0.0,
+    0.983248,
+    1e-05,
+    0.0
+   ],
+   "proposed_tree": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ {
+  "input": {
+   "Elevation": 3284,
+   "Aspect": 84,
+   "Slope": 7,
+   "Horizontal_Distance_To_Hydrology": 256,
+   "Vertical_Distance_To_Hydrology": -6,
+   "Horizontal_Distance_To_Roadways": 1557,
+   "Hillshade_9am": 230,
+   "Hillshade_Noon": 228,
+   "Hillshade_3pm": 131,
+   "Horizontal_Distance_To_Fire_Points": 3287,
+   "Wilderness_Area": 1,
+   "Soil_Type": 37
+  },
+  "true_class": 2,
+  "expected": {
+   "decision_tree": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "naive_bayes": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "proposed_tree": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ {
+  "input": {
+   "Elevation": 2623,
+   "Aspect": 103,
+   "Slope": 11,
+   "Horizontal_Distance_To_Hydrology": 270,
+   "Vertical_Distance_To_Hydrology": 67,
+   "Horizontal_Distance_To_Roadways": 256,
+   "Hillshade_9am": 239,
+   "Hillshade_Noon": 225,
+   "Hillshade_3pm": 115,
+   "Horizontal_Distance_To_Fire_Points": 1114,
+   "Wilderness_Area": 0,
+   "Soil_Type": 11
+  },
+  "true_class": 2,
+  "expected": {
+   "decision_tree": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "naive_bayes": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "proposed_tree": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ {
+  "input": {
+   "Elevation": 3008,
+   "Aspect": 76,
+   "Slope": 8,
+   "Horizontal_Distance_To_Hydrology": 313,
+   "Vertical_Distance_To_Hydrology": 82,
+   "Horizontal_Distance_To_Roadways": 5396,
+   "Hillshade_9am": 230,
+   "Hillshade_Noon": 226,
+   "Hillshade_3pm": 128,
+   "Horizontal_Distance_To_Fire_Points": 1448,
+   "Wilderness_Area": 0,
+   "Soil_Type": 28
+  },
+  "true_class": 2,
+  "expected": {
+   "decision_tree": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "naive_bayes": [
+    0.909412,
+    0.090541,
+    0.0,
+    0.0,
+    4.4e-05,
+    0.0,
+    2e-06
+   ],
+   "proposed_tree": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ {
+  "input": {
+   "Elevation": 3055,
+   "Aspect": 343,
+   "Slope": 38,
+   "Horizontal_Distance_To_Hydrology": 300,
+   "Vertical_Distance_To_Hydrology": 74,
+   "Horizontal_Distance_To_Roadways": 192,
+   "Hillshade_9am": 119,
+   "Hillshade_Noon": 156,
+   "Hillshade_3pm": 158,
+   "Horizontal_Distance_To_Fire_Points": 1301,
+   "Wilderness_Area": 2,
+   "Soil_Type": 23
+  },
+  "true_class": 1,
+  "expected": {
+   "decision_tree": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "naive_bayes": [
+    0.999475,
+    0.000525,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "proposed_tree": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ {
+  "input": {
+   "Elevation": 2952,
+   "Aspect": 144,
+   "Slope": 16,
+   "Horizontal_Distance_To_Hydrology": 67,
+   "Vertical_Distance_To_Hydrology": 16,
+   "Horizontal_Distance_To_Roadways": 1766,
+   "Hillshade_9am": 241,
+   "Hillshade_Noon": 235,
+   "Hillshade_3pm": 119,
+   "Horizontal_Distance_To_Fire_Points": 484,
+   "Wilderness_Area": 2,
+   "Soil_Type": 31
+  },
+  "true_class": 2,
+  "expected": {
+   "decision_tree": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "naive_bayes": [
+    0.871815,
+    0.104643,
+    0.0,
+    0.0,
+    0.023457,
+    0.0,
+    8.5e-05
+   ],
+   "proposed_tree": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ {
+  "input": {
+   "Elevation": 3306,
+   "Aspect": 75,
+   "Slope": 15,
+   "Horizontal_Distance_To_Hydrology": 150,
+   "Vertical_Distance_To_Hydrology": 9,
+   "Horizontal_Distance_To_Roadways": 2760,
+   "Hillshade_9am": 237,
+   "Hillshade_Noon": 210,
+   "Hillshade_3pm": 100,
+   "Horizontal_Distance_To_Fire_Points": 1689,
+   "Wilderness_Area": 2,
+   "Soil_Type": 37
+  },
+  "true_class": 7,
+  "expected": {
+   "decision_tree": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "naive_bayes": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "proposed_tree": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  }
+ },
+ {
+  "input": {
+   "Elevation": 3164,
+   "Aspect": 340,
+   "Slope": 10,
+   "Horizontal_Distance_To_Hydrology": 323,
+   "Vertical_Distance_To_Hydrology": 16,
+   "Horizontal_Distance_To_Roadways": 5257,
+   "Hillshade_9am": 200,
+   "Hillshade_Noon": 226,
+   "Hillshade_3pm": 165,
+   "Horizontal_Distance_To_Fire_Points": 2468,
+   "Wilderness_Area": 0,
+   "Soil_Type": 28
+  },
+  "true_class": 2,
+  "expected": {
+   "decision_tree": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "naive_bayes": [
+    0.976539,
+    0.023423,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    3.8e-05
+   ],
+   "proposed_tree": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ }
+]

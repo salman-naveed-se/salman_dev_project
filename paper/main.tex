@@ -1,0 +1,889 @@
+% IEEE conference template (IEEEtran). Upload this folder to Overleaf: New Project -> Upload Project (zip of paper/).
+% Compiler: pdfLaTeX. All numbers come from research/results/*.json (regenerate with the scripts in research/).
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\graphicspath{{figures/}}
+
+\begin{document}
+
+\title{Hydrology-Relative Distance Features for Forest Cover Type Classification with Parity-Verified,
+Python-Free Model Serving on a Reproducible PHP and Angular DevOps Platform}
+
+\author{\IEEEauthorblockN{Salman Naveed}
+\IEEEauthorblockA{\textit{Department of Creative Technologies} \\
+\textit{Air University}\\
+Islamabad, Pakistan \\
+Reg. No. 232029}}
+
+\maketitle
+
+\begin{abstract}
+Forest cover type maps support wildlife, fire and land management, but field surveys are expensive. A recent study
+classified the UCI Covertype dataset (581,012 cells, 54 cartographic features, 7 classes) with a decision tree and
+naive Bayes. We reproduce both models and make three contributions. First, we propose eight \emph{hydrology-relative and
+pairwise distance features} (elevation above the nearest water, Euclidean distance to water, and sums and absolute
+differences of the distances to water, roads and fire points) and evaluate them by ablation. On a stratified 80/20 split
+(116,203 test cells) a single decision tree reaches 95.31\% accuracy against 93.89\% for the same tree on the raw
+features, a 23.2\% reduction in errors with 24.9\% fewer leaves; the gain holds on five further splits
+(+1.32 to +1.60 points) and is significant under McNemar's test ($\chi^2=322.3$, $p<0.001$). One feature, elevation above
+water, alone carries 32\% of the tree's impurity reduction. Second, we remove the Python runtime from production: the fitted
+models are exported to a language-neutral JSON format and executed by a PHP~8 REST API, and a parity gate shows that PHP
+returns the same class as scikit-learn for all 700 catalog records and all three models, with probability differences of at
+most $5\times10^{-5}$. Third, we package the work as a reproducible system: an Angular front end, a PHP back end with a
+MySQL-compatible database, Docker Compose, three GitHub Actions pipelines (separate back-end and front-end CI and a combined
+end-to-end gate with 45 assertions), an AWS EC2 deployment procedure and an idempotent Ansible playbook.
+\end{abstract}
+
+\begin{IEEEkeywords}
+forest cover type, decision tree, feature engineering, ablation study, training-serving skew, reproducibility, DevOps,
+Docker, continuous integration
+\end{IEEEkeywords}
+
+\section{Introduction}
+Knowing which tree species dominates each part of a forest is basic information for natural-resource managers. It guides
+timber planning, wildfire risk assessment, habitat protection and the monitoring of ecological change. Collecting this
+information by field crews or by interpreting aerial photographs is slow and expensive, and it is often impossible for land
+that an agency does not own. Blackard and Dean~\cite{blackard1999} therefore asked whether the cover type of a
+30\,m\,$\times$\,30\,m cell could be predicted from data that already exist in digital form: elevation, slope, aspect,
+hillshade, distances to water, roads and past wildfire ignition points, the wilderness area and the soil type. Their dataset
+of 581,012 cells from the Roosevelt National Forest in Colorado, known as \emph{Covertype}~\cite{covertype}, has since become
+one of the standard large tabular benchmarks in machine learning.
+
+Muhamediyeva \emph{et al.}~\cite{muhamediyeva2024} recently revisited the problem with two classical learners, a decision tree
+and naive Bayes. These models are attractive in an operational setting. A decision tree is fast, needs no feature scaling, can be
+inspected node by node, and can be executed by a few lines of code in any programming language. Their study, like most work on
+this dataset, uses the 54 columns exactly as distributed. Yet a tree can only split on one column at a time with an
+axis-parallel threshold~\cite{breiman1984}. Any ecological signal that depends on a \emph{combination} of columns, for example
+how high a cell lies above the nearest stream rather than above sea level, has to be approximated by a long staircase of
+splits. This costs both accuracy and model size.
+
+A second, practical gap concerns what happens after the model is trained. Research prototypes are normally written in Python,
+while a large share of web applications, including the course platform this work targets, run on PHP. The usual answer is a
+separate Python inference service, which adds a second runtime, a second container image and a second place where the feature
+code can drift away from the training code. Such training-serving skew is a well-known source of hidden technical debt in
+machine-learning systems~\cite{sculley2015}. A result that cannot be re-run, re-deployed and checked by others is of limited
+scientific value~\cite{peng2011}.
+
+This paper addresses both gaps. Its contributions are:
+\begin{enumerate}
+\item \textbf{Hydrology-relative and pairwise distance features with a full ablation.} We add eight derived columns to the
+54 raw ones and measure the effect of each group separately. A single decision tree improves from 93.89\% to 95.31\% test
+accuracy, macro-F1 rises from 0.9034 to 0.9180, and the tree becomes 24.9\% smaller. The ablation shows \emph{which} feature
+matters most (elevation above water) and which one does not help on its own (Euclidean distance to water).
+\item \textbf{Parity-verified, Python-free serving.} We define a compact JSON export for decision trees and Gaussian naive
+Bayes and implement the inference in plain PHP. An automated check compares PHP with scikit-learn on 700 records and three
+models: 2,100 of 2,100 predicted classes agree and no probability differs by more than $5\times10^{-5}$. The check is part of
+the test suite, so skew is detected before deployment.
+\item \textbf{A reproducible end-to-end platform.} The models are served by a PHP REST API with user accounts and saved
+predictions in a MySQL-compatible database, used through an Angular web application, built into Docker images, tested by
+three independent GitHub Actions pipelines, and prepared for AWS EC2 with Ansible configuration management. Every table and
+figure in this paper is regenerated by two scripts with a fixed random seed.
+\end{enumerate}
+
+The rest of the paper is organised as follows. Section~II reviews related work. Section~III describes the dataset.
+Section~IV presents the method, Section~V the results. Section~VI describes the system architecture, the DevOps pipeline and
+reproducibility. Section~VII shows the web application, Section~VIII discusses limitations, and Section~IX concludes.
+
+\section{Background and Related Work}
+\subsection{Forest cover type prediction}
+Blackard and Dean~\cite{blackard1999} introduced the task and compared a feed-forward neural network with
+discriminant analysis. The neural network reached about 70\% accuracy when trained on a small, balanced subset,
+which showed that cartographic variables alone carry substantial information about the vegetation. Because of its size the
+dataset was soon adopted by the data-mining community, where learning decision trees from large and fast-growing data is
+a research line of its own, including incremental trees for high-speed data streams~\cite{gama2003}. It is also one of the benchmarks on which Grinsztajn \emph{et al.}~\cite{grinsztajn2022}
+showed that tree-based models still outperform deep networks on typical tabular data. Muhamediyeva \emph{et al.}~\cite{muhamediyeva2024},
+our baseline study, apply a decision tree and naive Bayes to this classification problem.
+
+\subsection{Decision trees and their ensembles}
+Classification and regression trees (CART)~\cite{breiman1984} and C4.5~\cite{quinlan1993} grow a tree by repeatedly choosing
+the column and threshold that most reduce class impurity. Ensembles of trees, in particular random forests~\cite{breiman2001}
+and gradient boosting as implemented in XGBoost~\cite{chen2016}, are more accurate than a single tree but give up the two
+properties we need here: a model small enough to ship as a text file and simple enough to re-implement and verify in another
+language. We therefore keep a single tree and improve its input instead of its structure.
+
+\subsection{Feature engineering}
+Domingos~\cite{domingos2012} observes that the features used are often the most important factor in the success of a
+machine-learning project, more than the choice of learner. For axis-parallel trees this is especially true, because a derived
+column turns an oblique or non-linear decision boundary into a single threshold. Sums and differences of the Covertype distance
+columns have circulated informally among practitioners. To our knowledge they have not been evaluated group by group, on the
+full dataset, against the models of the baseline study, nor has their effect on model size been reported.
+
+\subsection{Reproducibility, MLOps and continuous delivery}
+Peng~\cite{peng2011} argues that computational results should be published with the code and data needed to regenerate
+them. Containers make this practical: Docker~\cite{merkel2014} packages an application with its dependencies, and
+Boettiger~\cite{boettiger2015} shows how this addresses dependency and documentation problems in research software.
+Sculley \emph{et al.}~\cite{sculley2015} catalogue the maintenance risks specific to machine-learning systems, among them
+duplicated feature code between training and serving. Kreuzberger \emph{et al.}~\cite{kreuzberger2023} consolidate the resulting
+practices under the name MLOps: versioned data and code, automated testing, continuous integration and delivery, and
+monitoring. Continuous delivery itself is described by Humble and Farley~\cite{humble2010}, and Shahin
+\emph{et al.}~\cite{shahin2017} review its approaches, tools and challenges. Our platform applies these ideas at the scale of a
+single research project.
+
+\section{Dataset}
+\subsection{Source and structure}
+We use the Covertype dataset from the UCI Machine Learning Repository~\cite{covertype}, loaded through
+scikit-learn~\cite{pedregosa2011}. It contains 581,012 rows and 55 columns: 54 features and the target. Each row describes one
+30\,m\,$\times$\,30\,m cell in one of four wilderness areas of the Roosevelt National Forest. Table~\ref{tab:features} lists
+the columns. Ten features are integers measured in metres, degrees or as a 0--255 hillshade index. The remaining 44 are
+one-hot indicators: four wilderness areas and forty soil types. The target, \texttt{Cover\_Type}, takes the values 1 to 7.
+
+\begin{table}[t]
+\caption{Columns of the Covertype dataset}
+\label{tab:features}
+\centering
+\begin{tabular}{@{}p{38mm}p{42mm}@{}}
+\toprule
+Column & Meaning and unit \\
+\midrule
+Elevation & Height above sea level (m) \\
+Aspect & Compass direction of the slope (0--360$^\circ$) \\
+Slope & Steepness (degrees) \\
+Horizontal\_Distance\_To\_Hydrology & Distance to nearest surface water (m) \\
+Vertical\_Distance\_To\_Hydrology & Height above (+) or below ($-$) that water (m) \\
+Horizontal\_Distance\_To\_Roadways & Distance to nearest road (m) \\
+Hillshade\_9am, \_Noon, \_3pm & Illumination index at the summer solstice (0--255) \\
+Horizontal\_Distance\_To\_Fire\_Points & Distance to nearest wildfire ignition point (m) \\
+Wilderness\_Area\_0..3 & One-hot: Rawah, Neota, Comanche Peak, Cache la Poudre \\
+Soil\_Type\_0..39 & One-hot: 40 soil types \\
+Cover\_Type (target) & 1--7, see Table~\ref{tab:classes} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Class distribution}
+Table~\ref{tab:classes} and Fig.~\ref{fig:dist} show that the classes are strongly imbalanced. Lodgepole Pine and Spruce/Fir
+together account for 85.2\% of the cells, while Cottonwood/Willow has only 2,747 cells (0.47\%). A classifier can therefore
+reach a high overall accuracy while performing poorly on the rare types, which is why we report macro-averaged and per-class
+measures in addition to accuracy.
+
+\begin{table}[t]
+\caption{Class distribution (581,012 cells)}
+\label{tab:classes}
+\centering
+\begin{tabular}{@{}clrr@{}}
+\toprule
+Class & Cover type & Cells & Share \\
+\midrule
+1 & Spruce/Fir & 211,840 & 36.46\% \\
+2 & Lodgepole Pine & 283,301 & 48.76\% \\
+3 & Ponderosa Pine & 35,754 & 6.15\% \\
+4 & Cottonwood/Willow & 2,747 & 0.47\% \\
+5 & Aspen & 9,493 & 1.63\% \\
+6 & Douglas-fir & 17,367 & 2.99\% \\
+7 & Krummholz & 20,510 & 3.53\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\columnwidth]{class_distribution.png}
+\caption{Number of cells per cover type.}
+\label{fig:dist}
+\end{figure}
+
+\subsection{Preprocessing}
+The script \texttt{dataset/preprocess.py} downloads the data, checks the column order, verifies that no value is missing and
+that every row has exactly one wilderness area and one soil type, and looks for exact duplicate rows (none were found). All
+values are stored as integers in a compressed CSV file of 10.8\,MB, which is small enough to be kept in the Git repository.
+No scaling is applied, because neither decision trees nor Gaussian naive Bayes require it. The script also writes a
+stratified sample of 100 cells per class (700 cells), which the web application uses as a browsable catalog and which serves
+as the test set of the parity check in Section~V-H.
+
+\section{Method}
+\subsection{Problem formulation}
+Let $\mathbf{x}\in\mathbb{R}^{54}$ be the feature vector of a cell and $y\in\{1,\dots,7\}$ its cover type. We look for a
+classifier $f$ that maps $\mathbf{x}$ to class probabilities $\hat{p}_1,\dots,\hat{p}_7$ and predicts
+$\hat{y}=\arg\max_k \hat{p}_k$. Besides accuracy, we want $f$ to be small, fast to evaluate, and exactly executable outside
+Python.
+
+\subsection{Baseline reproduction}
+We reproduce the two model families of the baseline study~\cite{muhamediyeva2024} with scikit-learn~\cite{pedregosa2011}.
+The decision tree is a CART~\cite{breiman1984} classifier with the Gini criterion, grown without a depth limit. Gaussian
+naive Bayes models each feature within each class as a normal distribution and assumes the features are independent given
+the class. Both are trained on the 54 raw features with default hyper-parameters. We reproduce the models, not the
+published numbers, since differences in the split and the software version make an exact numerical match unlikely.
+
+\subsection{Proposed hydrology-relative and pairwise distance features}
+Write $E$ for elevation, $h$ and $v$ for the horizontal and vertical distance to the nearest surface water, and $r$ and $f$
+for the horizontal distances to the nearest road and fire point. We add eight columns:
+\begin{align}
+d_{\mathrm{w}} &= \sqrt{h^2+v^2}, & E_{\mathrm{w}} &= E-v, \label{eq:water}\\
+s_{hf} &= h+f, & a_{hf} &= |h-f|, \\
+s_{hr} &= h+r, & a_{hr} &= |h-r|, \\
+s_{fr} &= f+r, & a_{fr} &= |f-r|.
+\end{align}
+The model input becomes a 62-dimensional vector. The two features in (\ref{eq:water}) describe the geometry of the
+nearest water body. $E_{\mathrm{w}}$ is the elevation of that water surface: a cell at 2,900\,m that lies 150\,m above its
+stream belongs to a different valley system than a cell at 2,900\,m that lies beside its stream. Moisture, cold-air drainage
+and soil depth follow the valley floor, so vegetation zones are better described relative to the local drainage than to
+sea level. A tree working on the raw columns can only express a threshold on $E-v$ by many alternating splits on $E$ and
+$v$; with the derived column one split is enough.
+
+The six pairwise features have a geometric reading. Roads, streams and fire points are landmarks. By the triangle
+inequality, the sum of the distances from a cell to two landmarks is at least the distance between the landmarks, and the
+absolute difference is at most that distance. A threshold on a sum therefore selects an elliptical region around the two
+landmarks and a threshold on a difference selects a hyperbolic band between them. These shapes cannot be drawn with
+axis-parallel cuts on the two original distances. In effect the pairs act as a coarse position signal, which the dataset
+otherwise lacks because it contains no coordinates.
+
+All eight features are cheap integer or floating-point expressions of five input columns. They need no fitted parameters,
+so there is nothing to store or to keep in sync besides the formulas themselves.
+
+Table~\ref{tab:example} gives a worked example for the first record of the catalog, a Spruce/Fir cell in the Comanche Peak
+wilderness area. The cell lies at 2,952\,m, but its nearest water surface is at 2,914\,m; it is 2,614\,m from a road and
+2,213\,m from a fire point, two landmarks whose distances differ by only 401\,m.
+
+\begin{table}[t]
+\caption{Worked example: engineered features of catalog record 1}
+\label{tab:example}
+\centering
+\begin{tabular}{@{}lr@{\hspace{6mm}}lr@{}}
+\toprule
+Raw column & Value & Engineered feature & Value \\
+\midrule
+$E$ (elevation) & 2,952 & $d_{\mathrm{w}}$ & 77.03 \\
+$h$ (to water, horiz.) & 67 & $E_{\mathrm{w}}$ & 2,914 \\
+$v$ (to water, vert.) & 38 & $s_{hf}$, $a_{hf}$ & 2,280, 2,146 \\
+$r$ (to road) & 2,614 & $s_{hr}$, $a_{hr}$ & 2,681, 2,547 \\
+$f$ (to fire point) & 2,213 & $s_{fr}$, $a_{fr}$ & 4,827, 401 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Evaluation protocol}
+All models share one stratified 80/20 split with a fixed random seed of 42: 464,809 training cells and 116,203 test cells.
+Because every model sees the same test cells, their errors can be compared cell by cell. We report accuracy, and precision,
+recall and F1 averaged over the classes with weights proportional to class frequency. For class $k$ with true positives
+$TP_k$, false positives $FP_k$ and false negatives $FN_k$,
+\begin{equation}
+P_k=\frac{TP_k}{TP_k+FP_k},\quad R_k=\frac{TP_k}{TP_k+FN_k},\quad F1_k=\frac{2P_kR_k}{P_k+R_k}.
+\end{equation}
+Because of the class imbalance we also report the unweighted (macro) mean of $F1_k$ and the balanced accuracy, i.e.\ the
+unweighted mean of $R_k$. The area under the ROC curve is computed one-versus-rest and averaged with class weights; Hand and
+Till~\cite{hand2001} discuss this extension of the AUC to several classes. Model size is measured in leaves, since each leaf
+is one stored probability vector.
+
+To check that the result does not depend on one particular split, the comparison is repeated on five further stratified
+80/20 splits (seeds 0 to 4). To test whether the difference on the main split could be due to chance, we use McNemar's test,
+which Dietterich~\cite{dietterich1998} recommends for comparing two classifiers on a single test set. With $n_{01}$ cells
+classified correctly only by the baseline and $n_{10}$ only by the proposed model, the statistic with continuity correction is
+\begin{equation}
+\chi^2=\frac{(|n_{01}-n_{10}|-1)^2}{n_{01}+n_{10}},
+\end{equation}
+which follows a $\chi^2$ distribution with one degree of freedom under the hypothesis that both models have the same error rate.
+
+\subsection{Model export and PHP-native inference}
+After training, each model is written to a JSON file. A decision tree with $N$ nodes is stored as five arrays of length $N$:
+the index of the left and right child, the feature index and threshold of the split, and, for leaves only, the vector of
+class probabilities. Gaussian naive Bayes is stored as the class priors and, per class and feature, the mean and variance.
+The files also carry the list of feature names, so that the server builds its input in the order the model expects.
+
+Algorithm~\ref{alg:infer} shows the inference for a tree as implemented in the PHP class \texttt{DecisionTree}. It is a loop
+without recursion; the number of iterations is at most the depth of the tree (45 for the proposed model). The PHP class
+\texttt{FeatureBuilder} validates the twelve user inputs against plausible ranges, one-hot encodes the wilderness area and soil
+type, and appends the eight engineered features with the same formulas as the Python training script.
+For naive Bayes the PHP code evaluates the Gaussian log-likelihoods, adds the log priors and normalises with the log-sum-exp
+trick to avoid numerical underflow.
+
+\begin{algorithm}[t]
+\caption{Decision tree inference from the exported arrays}
+\label{alg:infer}
+\begin{algorithmic}[1]
+\Require feature vector $\mathbf{x}$; arrays $\mathit{left}$, $\mathit{right}$, $\mathit{feature}$, $\mathit{threshold}$, $\mathit{value}$
+\State $i \gets 0$ \Comment{start at the root}
+\While{$\mathit{left}[i] \neq -1$} \Comment{$-1$ marks a leaf}
+  \If{$\mathbf{x}[\mathit{feature}[i]] \le \mathit{threshold}[i]$}
+    \State $i \gets \mathit{left}[i]$
+  \Else
+    \State $i \gets \mathit{right}[i]$
+  \EndIf
+\EndWhile
+\State \Return $\mathit{value}[i]$ \Comment{class probabilities of the leaf}
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Parity gate}
+Two implementations of the same model can disagree for many reasons: a feature in the wrong order, a threshold compared with
+$<$ instead of $\le$, integer instead of floating-point arithmetic, or a stale model file. We therefore treat agreement
+between Python and PHP as a property to be tested, not assumed. The training script writes 20 held-out records together with
+scikit-learn's probabilities for all three models; a PHPUnit test (\texttt{ModelParityTest}) requires PHP to reproduce each
+probability within $10^{-4}$ and runs in the back-end CI pipeline on every change. A second, larger check
+(\texttt{research/parity\_check.py}) retrains the models, sends all 700 catalog records to the running API over HTTP and
+compares classes and probabilities; its results are reported in Section~V-H.
+
+\section{Results}
+\subsection{Overall comparison}
+Table~\ref{tab:results} gives the main result. The reproduced decision tree reaches 93.89\% accuracy. Gaussian naive Bayes
+reaches only 45.98\%: its independence assumption is badly violated by 44 mutually exclusive indicator columns and by strongly
+correlated terrain variables, and its weighted F1 of 0.4176 confirms that it is not a competitive model for this data. The
+proposed tree reaches 95.31\% accuracy. The error rate falls from 6.11\% to 4.69\%, a relative reduction of 23.2\%. The
+improvement is not limited to the frequent classes: macro-F1 rises from 0.9034 to 0.9180 and balanced accuracy from 0.9038 to
+0.9167.
+
+\begin{table}[t]
+\caption{Test results on 116,203 cells (weighted precision, recall, F1 and ROC-AUC)}
+\label{tab:results}
+\centering
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Model & Acc. & Prec. & Rec. & F1 & AUC \\
+\midrule
+Naive Bayes (reproduced) & 0.4598 & 0.6463 & 0.4598 & 0.4176 & 0.7810 \\
+Decision tree (reproduced) & 0.9389 & 0.9389 & 0.9389 & 0.9389 & 0.9506 \\
+\textbf{Proposed tree} & \textbf{0.9531} & \textbf{0.9531} & \textbf{0.9531} & \textbf{0.9531} & \textbf{0.9624} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:cost} summarises the cost side. The proposed model uses eight more input columns and takes about twice as
+long to train, but training remains a matter of seconds, and the resulting model is smaller in every respect that matters for
+serving: fewer leaves and a smaller export file. Its greater depth (45 against 41 levels) adds at most four comparisons to a
+prediction.
+
+\begin{table}[t]
+\caption{Model size and cost (training time on a 2-vCPU host)}
+\label{tab:cost}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Model & Inputs & Leaves & Depth & Train (s) & File \\
+\midrule
+Decision tree (raw) & 54 & 23,956 & 41 & 5.9 & 1.65\,MB \\
+Proposed tree & 62 & 17,998 & 45 & 11.5 & 1.25\,MB \\
+Naive Bayes & 54 & -- & -- & $<1$ & 14\,kB \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Ablation of the engineered features}
+Table~\ref{tab:ablation} and Fig.~\ref{fig:ablation} show what each group of features contributes when added to the 54 raw
+columns. Three observations follow.
+
+First, elevation above water is the most valuable single feature: one extra column raises accuracy by 0.58 points and removes
+1,751 leaves. Second, the Euclidean distance to water does not help on its own (93.84\% against 93.89\%). The tree can already
+approximate a distance from $h$ and $v$, and the new column mainly changes which splits are chosen. We keep it because it is
+part of the complete set, which performs best, but we do not claim an individual benefit for it. Third, the groups are
+complementary. The six pairwise features together reach 94.83\%, the two water-geometry features 94.45\%, and all eight
+95.31\%, which is more than either subset. The size of the tree falls steadily as features are added, from 23,956 leaves to
+17,998 (24.9\% fewer). A more informative input lets the tree reach pure leaves with fewer splits, so the model becomes both
+more accurate and smaller, although training takes about twice as long (5.9\,s against 11.5\,s on a 2-vCPU host) because more
+columns are searched at each node.
+
+\begin{table}[t]
+\caption{Ablation: decision tree on the 54 raw features plus the listed engineered features}
+\label{tab:ablation}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccr@{}}
+\toprule
+Added features & \# & Acc. & Macro-F1 & Leaves \\
+\midrule
+None (baseline) & 54 & 0.9389 & 0.9034 & 23,956 \\
+$d_{\mathrm{w}}$ (Euclidean to water) & 55 & 0.9384 & 0.9009 & 23,905 \\
+$E_{\mathrm{w}}$ (elevation above water) & 55 & 0.9447 & 0.9110 & 22,205 \\
+$s_{hf}, a_{hf}$ (water/fire) & 56 & 0.9417 & 0.9033 & 22,485 \\
+$s_{hr}, a_{hr}$ (water/road) & 56 & 0.9414 & 0.9071 & 22,631 \\
+$s_{fr}, a_{fr}$ (fire/road) & 56 & 0.9447 & 0.9065 & 21,165 \\
+$d_{\mathrm{w}}, E_{\mathrm{w}}$ & 56 & 0.9445 & 0.9085 & 21,880 \\
+All six pairwise & 60 & 0.9483 & 0.9123 & 20,044 \\
+\textbf{All eight (proposed)} & 62 & \textbf{0.9531} & \textbf{0.9180} & \textbf{17,998} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{ablation.png}
+\caption{Test accuracy of each ablation variant.}
+\label{fig:ablation}
+\end{figure}
+
+\subsection{Per-class results}
+Table~\ref{tab:perclass} and Fig.~\ref{fig:perclass} compare the two trees class by class. F1 improves for six of the seven
+cover types. The largest gains are for Douglas-fir (+0.028) and Aspen (+0.020), two minority classes that are frequently
+confused with their more common neighbours. The exception is Cottonwood/Willow, the rarest class with 549 test cells: its
+precision rises from 0.835 to 0.855 but its recall falls from 0.849 to 0.827, so its F1 is essentially unchanged
+(0.8419 to 0.8407). The engineered features therefore do not solve the rare-class problem; they improve the separation of the
+larger classes without harming the smallest one.
+
+\begin{table}[t]
+\caption{Per-class precision (P), recall (R) and F1 on the test set}
+\label{tab:perclass}
+\centering
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lrcccccc@{}}
+\toprule
+ & & \multicolumn{3}{c}{Tree (raw)} & \multicolumn{3}{c}{Proposed} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Cover type & Cells & P & R & F1 & P & R & F1 \\
+\midrule
+Spruce/Fir & 42,368 & .938 & .938 & .938 & .954 & .953 & .954 \\
+Lodgepole Pine & 56,661 & .948 & .948 & .948 & .960 & .961 & .961 \\
+Ponderosa Pine & 7,151 & .928 & .931 & .929 & .942 & .948 & .945 \\
+Cottonwood/Willow & 549 & .835 & .849 & .842 & .855 & .827 & .841 \\
+Aspen & 1,899 & .842 & .845 & .843 & .858 & .869 & .863 \\
+Douglas-fir & 3,473 & .884 & .872 & .878 & .911 & .901 & .906 \\
+Krummholz & 4,102 & .947 & .943 & .945 & .956 & .959 & .957 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{per_class_f1.png}
+\caption{F1 score per cover type for the two decision trees.}
+\label{fig:perclass}
+\end{figure}
+
+Fig.~\ref{fig:cm} shows the normalised confusion matrices. In both models the dominant confusion is between Spruce/Fir and
+Lodgepole Pine, the two most frequent types, which occupy neighbouring elevation bands. The proposed features reduce this
+confusion in both directions, and they also reduce the confusion of Douglas-fir with Ponderosa Pine.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{confusion_both.png}
+\caption{Row-normalised confusion matrices on the test set: decision tree on raw features (left) and proposed model (right).}
+\label{fig:cm}
+\end{figure*}
+
+\subsection{Feature importance}
+Fig.~\ref{fig:importance} shows the ten most important features of the proposed tree, measured by the total reduction in
+Gini impurity they produce. Elevation above water is by far the most important with 32.1\%, well ahead of the raw elevation
+with 5.6\%. Seven of the ten most important features are engineered ones, and the eight engineered features together account
+for 63.3\% of the impurity reduction. Impurity-based importance favours continuous columns with many possible thresholds, so
+these numbers describe how the tree is built and should not be read as causal statements. They do agree with the ablation:
+the tree prefers to split on the height of the local water surface instead of the height above sea level.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{feature_importance.png}
+\caption{Gini importance in the proposed tree. Green bars are engineered features, grey bars are raw columns.}
+\label{fig:importance}
+\end{figure}
+
+\subsection{Accuracy and size at limited depth}
+Because the model is shipped as a file and executed by a web server, we also examine smaller trees. Table~\ref{tab:depth} and
+Fig.~\ref{fig:depth} limit the maximum depth. At a depth of 5 the trees are nearly identical, since the first splits are made
+on elevation and wilderness area in both cases. From a depth of 10 onward the proposed features win at every depth, by 1.1 to
+1.5 points, with 7\% to 26\% fewer leaves. At a depth of 30 the proposed tree (95.11\%, 16,989 leaves) is already more
+accurate than the unrestricted baseline (93.89\%, 23,956 leaves). The exported JSON file is 1.25\,MB for the proposed model
+against 1.65\,MB for the baseline tree.
+
+\begin{table}[t]
+\caption{Accuracy and number of leaves at limited depth}
+\label{tab:depth}
+\centering
+\begin{tabular}{@{}crrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Tree (raw)} & \multicolumn{2}{c}{Proposed} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Max depth & Acc. & Leaves & Acc. & Leaves \\
+\midrule
+5 & 0.7030 & 32 & 0.7054 & 32 \\
+10 & 0.7761 & 732 & 0.7877 & 682 \\
+15 & 0.8499 & 4,888 & 0.8637 & 4,145 \\
+20 & 0.9036 & 12,489 & 0.9182 & 9,697 \\
+25 & 0.9315 & 19,145 & 0.9425 & 14,472 \\
+30 & 0.9382 & 22,838 & 0.9511 & 16,989 \\
+None & 0.9389 & 23,956 & 0.9531 & 17,998 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\columnwidth]{depth_accuracy.png}
+\caption{Test accuracy against the maximum tree depth.}
+\label{fig:depth}
+\end{figure}
+
+\subsection{Stability across splits}
+Table~\ref{tab:splits} repeats the comparison on five other stratified 80/20 splits. The proposed model wins on every split,
+by between 1.32 and 1.60 points. The mean accuracy is $95.42\%\pm0.07$ against $94.01\%\pm0.12$ (sample standard deviation),
+so the difference is more than ten times the variation between splits. The size advantage is also stable: about 18,000 to
+18,700 leaves against 23,900 to 24,600.
+
+\begin{table}[t]
+\caption{Accuracy and leaves on five further stratified splits}
+\label{tab:splits}
+\centering
+\begin{tabular}{@{}crrrrc@{}}
+\toprule
+ & \multicolumn{2}{c}{Tree (raw)} & \multicolumn{2}{c}{Proposed} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Seed & Acc. & Leaves & Acc. & Leaves & Gain \\
+\midrule
+0 & 0.9383 & 24,625 & 0.9543 & 18,325 & +0.0160 \\
+1 & 0.9406 & 23,936 & 0.9543 & 18,037 & +0.0137 \\
+2 & 0.9410 & 23,944 & 0.9542 & 18,318 & +0.0132 \\
+3 & 0.9410 & 24,332 & 0.9552 & 18,182 & +0.0142 \\
+4 & 0.9395 & 24,201 & 0.9532 & 18,688 & +0.0137 \\
+\midrule
+Mean & 0.9401 & 24,208 & 0.9542 & 18,310 & +0.0142 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Statistical significance}
+On the main test set both trees are correct for 105,683 cells and both are wrong for 2,033. The baseline alone is correct for
+$n_{01}=3{,}416$ cells and the proposed model alone for $n_{10}=5{,}071$. McNemar's statistic is $\chi^2=322.3$, far above the
+critical value of 10.83 for $p=0.001$ with one degree of freedom. The hypothesis that the two models have the same error rate
+is rejected. The table also shows that the new features change many individual decisions: the proposed model corrects 5,071
+errors of the baseline but introduces 3,416 new ones, for a net gain of 1,655 cells.
+
+\subsection{Train-serve consistency and latency}
+Table~\ref{tab:parity} reports the comparison between scikit-learn and the running PHP API for the 700 catalog records. For
+all three models the predicted class is identical for every record, 2,100 agreements out of 2,100. The largest difference
+in any of the 14,700 probabilities is $5\times10^{-5}$, for naive Bayes, which is the rounding applied by the API; for the
+two trees no difference was observed on these records. The PHP implementation is therefore an exact replacement for the
+Python models, and the accuracy figures in this section apply to the deployed service.
+
+The table also gives the end-to-end request time of \texttt{POST /api/predict}, including HTTP handling, input validation,
+feature construction and inference, measured sequentially from a client on the same machine. These numbers were obtained on a
+local test host (2 virtual CPUs, PHP~8.3 built-in web server), not on the cloud instance, and should be read as an indication
+of the order of magnitude. A tree prediction takes about 10 to 14\,ms, and the
+smaller proposed tree is faster than the baseline tree. Naive Bayes, whose model file is 14\,kB, answers in about 1\,ms.
+
+\begin{table}[t]
+\caption{PHP API against scikit-learn on 700 records, and request latency on a local test host}
+\label{tab:parity}
+\centering
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & Same & Max. prob. & \multicolumn{2}{c}{Latency (ms)} \\
+\cmidrule(l){4-5}
+Model & class & difference & Median & 95th pct. \\
+\midrule
+Decision tree & 700/700 & $<10^{-6}$ & 13.7 & 17.8 \\
+Naive Bayes & 700/700 & $5\times10^{-5}$ & 1.2 & 1.9 \\
+Proposed tree & 700/700 & $<10^{-6}$ & 9.8 & 13.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{System Architecture, DevOps Pipeline \& Reproducibility}
+\subsection{Architecture}
+Fig.~\ref{fig:arch} shows the system. It has three services. The \emph{front end} is an Angular~22 single-page application
+served by Nginx. The \emph{back end} is a PHP~8.6 REST API running under Apache, written in plain PHP with Composer and PSR-4
+autoloading and without a framework. The \emph{database} is MariaDB~11.4, a MySQL-compatible server. In production the
+browser talks to a single origin: Nginx serves the static files and forwards every request under \texttt{/api/} to the back end
+over a private Docker bridge network. During development the Angular development server runs on another port and calls the
+API directly; the API then answers with cross-origin resource sharing (CORS) headers, but only for origins listed in an
+environment variable.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=5mm and 6mm, every node/.style={font=\footnotesize},
+  box/.style={draw, rounded corners, align=center, minimum width=20mm, minimum height=8mm}, >={Stealth}]
+\node[box] (b) {Browser};
+\node[box, right=of b] (n) {Nginx +\\Angular 22};
+\node[box, right=of n] (p) {PHP 8.6 API\\(Apache)};
+\node[box, below=of p] (m) {JSON models\\(DT, NB, proposed)};
+\node[box, below=of n] (s) {MariaDB\\(users, submissions)};
+\draw[->] (b) -- node[above]{HTTP} (n);
+\draw[->] (n) -- node[above]{/api} (p);
+\draw[->] (p) -- (m);
+\draw[->] (p) -- node[above, sloped]{PDO} (s);
+\node[draw, dashed, inner sep=2mm, fit=(n)(p)(m)(s), label={[font=\scriptsize]below:Docker Compose, bridge network}] {};
+\end{tikzpicture}
+\caption{Deployed architecture: three containers on one private network.}
+\label{fig:arch}
+\end{figure}
+
+Table~\ref{tab:api} lists the REST interface. It covers the four workflows required of the platform: user registration and
+login, listing and inspecting catalog records, submitting input features to the research model, and saving and retrieving
+results. Passwords are stored as salted hashes produced by PHP's \texttt{password\_hash}. A login returns a random
+256-bit bearer token; only its SHA-256 digest is stored, together with an expiry time, so a copy of the database does not
+reveal usable sessions.
+
+\begin{table}[t]
+\caption{REST API of the PHP back end}
+\label{tab:api}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llp{37mm}@{}}
+\toprule
+Method & Path & Purpose \\
+\midrule
+GET & /api/health & Status, version, loaded models \\
+POST & /api/auth/register & Create an account \\
+POST & /api/auth/login & Obtain a bearer token \\
+GET & /api/auth/me & Current user (token) \\
+POST & /api/auth/logout & Revoke the token \\
+GET & /api/cover-types[/\{id\}] & The 7 cover types with statistics \\
+GET & /api/records[/\{id\}] & 700 dataset records, paged \\
+GET & /api/models, /api/results & Model metadata and metrics \\
+POST & /api/predict & Class and probabilities \\
+POST & /api/submissions & Save a prediction (token) \\
+GET & /api/submissions[/\{id\}] & The user's saved predictions \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Database}
+The back end accesses the database through PDO with prepared statements for every query. Three tables are used:
+\texttt{users} (name, unique e-mail, password hash), \texttt{tokens} (token digest, user, expiry) and \texttt{submissions}
+(user, model, the input as JSON, predicted class, confidence, all class probabilities, an optional note and a timestamp).
+Foreign keys with cascading deletes keep tokens and submissions consistent with their user. The tables are created on first
+start, so no manual import step is needed. The same data-access code runs against an in-memory SQLite database in the unit
+tests, which keeps the back-end pipeline free of external services; the connection parameters and credentials come from
+environment variables.
+
+\subsection{Containers}
+Each tier has its own Dockerfile and \texttt{.dockerignore}. The back-end image is based on \texttt{php:8.6-apache}, adds the
+PDO MySQL driver and installs only production dependencies. The front-end image is a two-stage build: Node~26 compiles the
+Angular bundle and a small Nginx image serves it, so the build tools are not part of the final image. A file
+\texttt{compose.yaml} defines the three services on a custom bridge network. Health checks order the start-up: the back end
+waits until the database accepts connections, and the front end waits until the API answers. The database has no published
+port and is reachable only from the back end. Images carry a semantic version tag and \texttt{latest}, and all settings
+(ports, allowed origins, database credentials, session lifetime) are read from a \texttt{.env} file for which a documented
+template is provided. The whole platform starts with one command, \texttt{docker compose up -d --build}.
+
+Table~\ref{tab:containers} lists the services.
+
+\begin{table}[t]
+\caption{Services defined in \texttt{compose.yaml}}
+\label{tab:containers}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llp{26mm}l@{}}
+\toprule
+Service & Base image & Role & Host port \\
+\midrule
+frontend & nginx:1.29-alpine & Angular bundle, proxy for \texttt{/api} & 80 \\
+backend & php:8.6-apache & REST API, model inference & 8080 \\
+db & mariadb:11.4 & Users, tokens, submissions & none \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Continuous integration and delivery}
+Fig.~\ref{fig:pipe} shows the three GitHub Actions workflows.
+
+\emph{Back-end CI} runs only when files under \texttt{backend-php/} change. It installs dependencies with Composer, checks
+the syntax of every file with \texttt{php -l}, runs static analysis with PHPStan at level~6 and executes 31 PHPUnit tests
+with 527 assertions, including the parity test of Section~IV-F, and archives the build.
+
+\emph{Front-end CI} runs only when files under \texttt{frontend/} change. It installs dependencies with \texttt{npm ci}, runs
+ESLint with the Angular rules, type-checks the code, executes the unit tests and builds the production bundle.
+
+Because the two workflows are separate files with path filters, a failure in one is reported on its own and never marks the
+other as passed or failed.
+
+\emph{Integration and end-to-end} is the quality gate. It starts all three containers with Docker Compose and runs a script
+with 45 assertions against the running system: health of the API directly and through the Nginx proxy, the single-page
+application and its deep links, CORS for an allowed and for an unknown origin, registration, duplicate registration, wrong
+password, login and session, catalog listing, filtering and details, inference with all three models, rejection of
+out-of-range input, a correct prediction for a known record, saving and reading a submission, the presence of the new rows
+in the database container, and token revocation after logout. The jobs that publish the images and deploy to the server
+depend on this job, so a single failed assertion blocks deployment.
+
+Table~\ref{tab:tests} summarises the automated checks. They are layered: unit tests exercise single classes, the API tests
+call the complete back end in-process with an in-memory database, and the end-to-end script exercises the real containers
+over HTTP.
+
+\begin{table}[t]
+\caption{Automated tests and where they run}
+\label{tab:tests}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{37mm}lrl@{}}
+\toprule
+Suite & Tool & Tests & Pipeline \\
+\midrule
+PHP unit: features, routing, model parity, database & PHPUnit & 20 & Back-end CI \\
+PHP API (in-process) & PHPUnit & 11 & Back-end CI \\
+PHP static analysis & PHPStan & level 6 & Back-end CI \\
+Angular unit tests & Vitest & 7 & Front-end CI \\
+Angular lint and types & ESLint, tsc & -- & Front-end CI \\
+Full stack over HTTP & curl, jq & 45 & Integration \\
+Python helpers & unittest & 8 & local \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=4mm and 5mm, every node/.style={font=\scriptsize},
+  box/.style={draw, rounded corners, align=center, minimum width=24mm, minimum height=7mm}, >={Stealth}]
+\node[box] (g) {Git push /\\pull request};
+\node[box, right=of g, yshift=9mm] (b) {Back-end CI\\lint, PHPStan, PHPUnit};
+\node[box, right=of g, yshift=-9mm] (f) {Front-end CI\\ESLint, tests, build};
+\node[box, below=10mm of g] (e) {Integration \& E2E\\Compose + 45 checks};
+\node[box, right=10mm of e] (d) {Publish images\\and deploy};
+\draw[->] (g) |- (b);
+\draw[->] (g) |- (f);
+\draw[->] (g) -- (e);
+\draw[->] (e) -- node[above]{pass} (d);
+\end{tikzpicture}
+\caption{The three pipelines. The two CI pipelines are triggered only by changes in their own directory; deployment requires the end-to-end gate.}
+\label{fig:pipe}
+\end{figure}
+
+\subsection{Cloud deployment and configuration management}
+The deployment target is an AWS EC2 instance running Ubuntu 24.04 with Docker Engine and the Compose plugin. The repository
+contains a provisioning script that installs Docker from the official package source, clones the project, writes the
+\texttt{.env} file with the instance's public address and starts the stack, together with a step-by-step guide. The security
+group follows the principle of least privilege: SSH on port 22 from the administrator's address only, HTTP and HTTPS on ports
+80 and 443 from anywhere, and the direct API port only from the administrator's address for testing. The database port is not
+opened. The latency figures in Section~V-H were measured on a local host; measurements on the cloud instance are left to the
+deployment report in the repository.
+
+Runtime packages inside the containers are managed with Ansible. The inventory lists all three running containers and reaches
+them through the Docker connection plugin, so no SSH server is needed inside them. One playbook installs and verifies the
+same diagnostic tools (\texttt{curl}, \texttt{htop} and \texttt{net-tools}) in every container, using \texttt{apt} in the
+Debian-based images and \texttt{apk} in the Alpine-based image, and finishes with a health check from inside each container.
+Each task first tests whether the tools are present and reports a change only when it installs something, so a second run
+reports no changes.
+
+Table~\ref{tab:sg} lists the inbound rules of the security group.
+
+\begin{table}[t]
+\caption{Inbound rules of the EC2 security group}
+\label{tab:sg}
+\centering
+\begin{tabular}{@{}llll@{}}
+\toprule
+Protocol & Port & Source & Purpose \\
+\midrule
+SSH & 22 & Administrator IP & Administration \\
+HTTP & 80 & Anywhere & Web application and API \\
+HTTPS & 443 & Anywhere & Reserved for TLS \\
+TCP & 8080 & Administrator IP & Direct API access for tests \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Security measures}
+Although the platform is a research prototype, it handles user accounts, so basic protections are built in. Every database
+query uses a prepared statement, which rules out SQL injection through request parameters. Passwords are never stored; only
+their salted hashes are. Session tokens are random, expire after a configurable time, are revoked on logout and are stored
+only as digests. The API validates every model input against a plausible range and rejects anything else with an explanatory
+error, so that malformed requests never reach the model. Cross-origin requests are answered only for an explicit allow-list
+of origins, and the end-to-end suite checks that an unknown origin is refused. No secret is committed to the repository:
+credentials are supplied through an ignored \texttt{.env} file locally and through repository secrets in the pipelines.
+The database is not reachable from outside the Docker network, the web server does not advertise its version, and the
+security group exposes only the ports that are needed.
+
+\subsection{Reproducing this work}
+All code, data, pipelines, infrastructure files and the source of this paper are in one Git repository:
+\url{https://github.com/salman-naveed-se/salman_dev_project}. With Python and
+Docker installed, the results are regenerated as follows: \texttt{python dataset/preprocess.py} prepares the data;
+\texttt{python research/train\_model.py} trains the three models, writes Table~\ref{tab:results} and exports the models for
+PHP; \texttt{python research/experiments.py} produces Tables~\ref{tab:ablation} to \ref{tab:splits} and all result figures;
+\texttt{docker compose up -d --build} starts the platform; \texttt{python research/parity\_check.py} produces
+Table~\ref{tab:parity}; and \texttt{bash tests/e2e/e2e.sh} runs the end-to-end checks. The random seed is fixed, the exact
+library versions are pinned, and the container images make the runtime independent of the host.
+
+\section{Web Application}
+Fig.~\ref{fig:screens} shows four pages of the Angular application connected to the PHP API. The start page presents the
+metrics of the three models as returned by \texttt{/api/results}. The catalog lists the seven cover types with their share
+of the dataset, and each of the 700 sample records can be opened and sent to the prediction form with one click. The
+prediction form validates the twelve inputs, lets the user choose the model and shows the predicted cover type with its class
+probabilities. A logged-in user can attach a note and save the result; saved predictions are listed on a personal page and
+stored in the database.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.485\textwidth]{screens/01-home-results.png}\hfill
+\includegraphics[width=0.485\textwidth]{screens/10-prediction-saved.png}\\[2mm]
+\includegraphics[width=0.485\textwidth]{screens/02-catalog.png}\hfill
+\includegraphics[width=0.485\textwidth]{screens/11-my-submissions.png}
+\caption{The web application: model results (top left), a prediction saved by a logged-in user (top right), the cover-type catalog (bottom left) and the user's saved submissions (bottom right). The screenshots were taken from a local run of the Angular bundle, the PHP API and the database.}
+\label{fig:screens}
+\end{figure*}
+
+Fig.~\ref{fig:screens2} shows the record browser, the detail page of one record, the detail page of a cover type with the
+mean terrain values of its cells, and the registration form. The address of the API is not compiled into the application:
+the front-end container writes a small configuration file from an environment variable when it starts, so the same image
+runs unchanged on a developer machine, in the pipeline and on the server.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.485\textwidth]{screens/04-records.png}\hfill
+\includegraphics[width=0.485\textwidth]{screens/03-cover-type-detail.png}\\[2mm]
+\includegraphics[width=0.485\textwidth]{screens/05-record-detail.png}\hfill
+\includegraphics[width=0.485\textwidth]{screens/06-register.png}
+\caption{Further pages: dataset records with a class filter (top left), a cover type with its statistics (top right), one record with the link to the prediction form (bottom left) and user registration (bottom right).}
+\label{fig:screens2}
+\end{figure*}
+
+\section{Discussion}
+\subsection{Why the features help}
+The ablation and the importance analysis point to the same explanation. The cover types of this forest are arranged mainly
+by elevation, but what the vegetation responds to is the position of a cell within its local terrain. Elevation above the
+nearest water expresses this position in one number, and the tree uses it for almost a third of its total impurity
+reduction. The pairwise sums and differences add coarse information about where a cell lies relative to roads, streams and
+past fires. Neither kind of information is new to the data, since all eight features are deterministic functions of five
+existing columns, but an axis-parallel tree cannot extract it efficiently. This is the sense in which the choice of features
+matters more than the choice of learner~\cite{domingos2012}.
+
+\subsection{Why serve the model in PHP}
+A separate Python service would have been the conventional design. Executing the model in PHP removes one container, one
+runtime and one network hop, and it places the feature code next to the input validation that it depends on. The price is a
+second implementation of the features and of the inference loop. We consider this acceptable only because the two
+implementations are compared automatically; without the parity gate the design would create exactly the duplicated-code
+risk described by Sculley \emph{et al.}~\cite{sculley2015}. The approach is limited to models whose inference is simple
+enough to re-implement: single trees and naive Bayes qualify, and tree ensembles could be exported in the same format at the
+cost of larger files.
+
+\subsection{Engineering lessons}
+Three practical points are worth recording. First, start-up order matters in a multi-container system: the API must not
+start before the database accepts connections, and a health check that only tests whether the process exists is not enough.
+Second, configuration that differs between environments (addresses, ports, credentials) belongs in the environment, not in
+the image; otherwise every environment needs its own build. Third, tests that need no external service are worth the effort
+of a second database driver: because the back-end tests run against an in-memory database, the back-end pipeline finishes
+quickly and cannot fail for reasons unrelated to the code, while the behaviour against the real database is still covered by
+the end-to-end gate.
+
+\subsection{Limitations and threats to validity}
+\emph{Spatial dependence.} Neighbouring cells are similar, and a random split places neighbours in both the training and the
+test set. All accuracies reported here, for the baseline as well as for the proposed model, are therefore optimistic
+estimates of performance on a new area. The pairwise distance features act partly as a position signal and may benefit more
+than the raw features from this effect. A split by wilderness area would measure transfer to unseen terrain and is the most
+important missing experiment.
+
+\emph{One region.} The data cover one forest in Colorado. The features are generic, but their benefit elsewhere is untested.
+
+\emph{Model family.} We compare single trees. Ensembles such as random forests~\cite{breiman2001} or gradient
+boosting~\cite{chen2016} would be more accurate than either tree; whether the engineered features still help them is open.
+
+\emph{Baseline.} We reproduce the model families of the baseline study with default settings, not its published numbers.
+
+\emph{Rare classes.} The smallest class does not improve, and no resampling or class weighting was applied.
+
+\emph{Deployment evidence.} Latency was measured on a local test host. The cloud deployment is described as a procedure;
+numbers measured on the cloud instance are not part of this paper. The service uses plain HTTP; a certificate and a managed
+domain are required before real use.
+
+\section{Conclusion}
+Eight derived columns, all simple functions of five existing ones, make a single decision tree on the Covertype dataset
+more accurate (95.31\% against 93.89\%), better balanced across classes (macro-F1 0.9180 against 0.9034) and a quarter
+smaller. The gain is stable across splits and statistically significant, and an ablation identifies elevation above the
+nearest water as the feature that contributes most. Exporting the fitted models to a language-neutral format allowed a PHP
+service to execute them with results identical to scikit-learn on every tested record, with the agreement itself enforced by
+an automated test. Around these models we built a complete and reproducible platform: an Angular application, a PHP API with
+a relational database, container images, three independent pipelines with an end-to-end gate, a cloud deployment procedure
+and automated configuration management.
+
+Future work includes a spatial evaluation by wilderness area, class weighting for the rare cover types, exporting tree
+ensembles in the same format, measuring the service on the cloud instance, and serving it over HTTPS.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

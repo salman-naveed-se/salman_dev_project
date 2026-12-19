@@ -1,0 +1,340 @@
+{
+  "ablation": [
+    {
+      "variant": "Raw 54 features (baseline)",
+      "n_features": 54,
+      "accuracy": 0.9389,
+      "macro_f1": 0.9034,
+      "balanced_accuracy": 0.9038,
+      "leaves": 23956,
+      "depth": 41,
+      "train_seconds": 5.87
+    },
+    {
+      "variant": "+ Euclidean distance to water",
+      "n_features": 55,
+      "accuracy": 0.9384,
+      "macro_f1": 0.9009,
+      "balanced_accuracy": 0.9009,
+      "leaves": 23905,
+      "depth": 41,
+      "train_seconds": 6.72
+    },
+    {
+      "variant": "+ Elevation above water",
+      "n_features": 55,
+      "accuracy": 0.9447,
+      "macro_f1": 0.911,
+      "balanced_accuracy": 0.9097,
+      "leaves": 22205,
+      "depth": 44,
+      "train_seconds": 8.25
+    },
+    {
+      "variant": "+ Water/fire sum and difference",
+      "n_features": 56,
+      "accuracy": 0.9417,
+      "macro_f1": 0.9033,
+      "balanced_accuracy": 0.8999,
+      "leaves": 22485,
+      "depth": 42,
+      "train_seconds": 8.74
+    },
+    {
+      "variant": "+ Water/road sum and difference",
+      "n_features": 56,
+      "accuracy": 0.9414,
+      "macro_f1": 0.9071,
+      "balanced_accuracy": 0.9058,
+      "leaves": 22631,
+      "depth": 49,
+      "train_seconds": 7.42
+    },
+    {
+      "variant": "+ Fire/road sum and difference",
+      "n_features": 56,
+      "accuracy": 0.9447,
+      "macro_f1": 0.9065,
+      "balanced_accuracy": 0.9054,
+      "leaves": 21165,
+      "depth": 50,
+      "train_seconds": 8.2
+    },
+    {
+      "variant": "+ Both water-geometry features",
+      "n_features": 56,
+      "accuracy": 0.9445,
+      "macro_f1": 0.9085,
+      "balanced_accuracy": 0.9073,
+      "leaves": 21880,
+      "depth": 47,
+      "train_seconds": 8.22
+    },
+    {
+      "variant": "+ All six pairwise features",
+      "n_features": 60,
+      "accuracy": 0.9483,
+      "macro_f1": 0.9123,
+      "balanced_accuracy": 0.9102,
+      "leaves": 20044,
+      "depth": 44,
+      "train_seconds": 11.78
+    },
+    {
+      "variant": "+ All 8 engineered (proposed)",
+      "n_features": 62,
+      "accuracy": 0.9531,
+      "macro_f1": 0.918,
+      "balanced_accuracy": 0.9167,
+      "leaves": 17998,
+      "depth": 45,
+      "train_seconds": 11.48
+    }
+  ],
+  "per_class": [
+    {
+      "class": 1,
+      "name": "Spruce/Fir",
+      "support": 42368,
+      "base_precision": 0.9382,
+      "base_recall": 0.938,
+      "base_f1": 0.9381,
+      "prop_precision": 0.954,
+      "prop_recall": 0.9529,
+      "prop_f1": 0.9535
+    },
+    {
+      "class": 2,
+      "name": "Lodgepole Pine",
+      "support": 56661,
+      "base_precision": 0.9478,
+      "base_recall": 0.9483,
+      "base_f1": 0.9481,
+      "prop_precision": 0.9604,
+      "prop_recall": 0.9608,
+      "prop_f1": 0.9606
+    },
+    {
+      "class": 3,
+      "name": "Ponderosa Pine",
+      "support": 7151,
+      "base_precision": 0.9278,
+      "base_recall": 0.9308,
+      "base_f1": 0.9293,
+      "prop_precision": 0.9418,
+      "prop_recall": 0.9478,
+      "prop_f1": 0.9448
+    },
+    {
+      "class": 4,
+      "name": "Cottonwood/Willow",
+      "support": 549,
+      "base_precision": 0.8351,
+      "base_recall": 0.8488,
+      "base_f1": 0.8419,
+      "prop_precision": 0.855,
+      "prop_recall": 0.827,
+      "prop_f1": 0.8407
+    },
+    {
+      "class": 5,
+      "name": "Aspen",
+      "support": 1899,
+      "base_precision": 0.8416,
+      "base_recall": 0.8447,
+      "base_f1": 0.8431,
+      "prop_precision": 0.8576,
+      "prop_recall": 0.8689,
+      "prop_f1": 0.8632
+    },
+    {
+      "class": 6,
+      "name": "Douglas-fir",
+      "support": 3473,
+      "base_precision": 0.8839,
+      "base_recall": 0.8724,
+      "base_f1": 0.8781,
+      "prop_precision": 0.9109,
+      "prop_recall": 0.901,
+      "prop_f1": 0.9059
+    },
+    {
+      "class": 7,
+      "name": "Krummholz",
+      "support": 4102,
+      "base_precision": 0.9474,
+      "base_recall": 0.9434,
+      "base_f1": 0.9454,
+      "prop_precision": 0.9555,
+      "prop_recall": 0.9586,
+      "prop_f1": 0.957
+    }
+  ],
+  "mcnemar": {
+    "baseline_right_proposed_wrong": 3416,
+    "baseline_wrong_proposed_right": 5071,
+    "both_right": 105683,
+    "both_wrong": 2033,
+    "chi2_continuity_corrected": 322.3,
+    "test_cells": 116203
+  },
+  "importance": [
+    {
+      "feature": "Elevation_Above_Hydrology",
+      "importance": 0.3207,
+      "engineered": true
+    },
+    {
+      "feature": "Fire_Plus_Road",
+      "importance": 0.0698,
+      "engineered": true
+    },
+    {
+      "feature": "Fire_Minus_Road",
+      "importance": 0.0576,
+      "engineered": true
+    },
+    {
+      "feature": "Elevation",
+      "importance": 0.0555,
+      "engineered": false
+    },
+    {
+      "feature": "Hydrology_Minus_Road",
+      "importance": 0.0494,
+      "engineered": true
+    },
+    {
+      "feature": "Hydrology_Plus_Road",
+      "importance": 0.0417,
+      "engineered": true
+    },
+    {
+      "feature": "Horizontal_Distance_To_Fire_Points",
+      "importance": 0.0411,
+      "engineered": false
+    },
+    {
+      "feature": "Hydrology_Plus_Fire",
+      "importance": 0.0387,
+      "engineered": true
+    },
+    {
+      "feature": "Hydrology_Minus_Fire",
+      "importance": 0.036,
+      "engineered": true
+    },
+    {
+      "feature": "Horizontal_Distance_To_Roadways",
+      "importance": 0.0332,
+      "engineered": false
+    },
+    {
+      "feature": "Hillshade_Noon",
+      "importance": 0.0259,
+      "engineered": false
+    },
+    {
+      "feature": "Hillshade_9am",
+      "importance": 0.0227,
+      "engineered": false
+    }
+  ],
+  "importance_engineered_total": 0.6331,
+  "depth": [
+    {
+      "max_depth": 5,
+      "base_accuracy": 0.703,
+      "base_leaves": 32,
+      "prop_accuracy": 0.7054,
+      "prop_leaves": 32
+    },
+    {
+      "max_depth": 10,
+      "base_accuracy": 0.7761,
+      "base_leaves": 732,
+      "prop_accuracy": 0.7877,
+      "prop_leaves": 682
+    },
+    {
+      "max_depth": 15,
+      "base_accuracy": 0.8499,
+      "base_leaves": 4888,
+      "prop_accuracy": 0.8637,
+      "prop_leaves": 4145
+    },
+    {
+      "max_depth": 20,
+      "base_accuracy": 0.9036,
+      "base_leaves": 12489,
+      "prop_accuracy": 0.9182,
+      "prop_leaves": 9697
+    },
+    {
+      "max_depth": 25,
+      "base_accuracy": 0.9315,
+      "base_leaves": 19145,
+      "prop_accuracy": 0.9425,
+      "prop_leaves": 14472
+    },
+    {
+      "max_depth": 30,
+      "base_accuracy": 0.9382,
+      "base_leaves": 22838,
+      "prop_accuracy": 0.9511,
+      "prop_leaves": 16989
+    },
+    {
+      "max_depth": null,
+      "base_accuracy": 0.9389,
+      "base_leaves": 23956,
+      "prop_accuracy": 0.9531,
+      "prop_leaves": 17998
+    }
+  ],
+  "splits": [
+    {
+      "split_seed": 0,
+      "base_accuracy": 0.9383,
+      "prop_accuracy": 0.9543,
+      "base_leaves": 24625,
+      "prop_leaves": 18325
+    },
+    {
+      "split_seed": 1,
+      "base_accuracy": 0.9406,
+      "prop_accuracy": 0.9543,
+      "base_leaves": 23936,
+      "prop_leaves": 18037
+    },
+    {
+      "split_seed": 2,
+      "base_accuracy": 0.941,
+      "prop_accuracy": 0.9542,
+      "base_leaves": 23944,
+      "prop_leaves": 18318
+    },
+    {
+      "split_seed": 3,
+      "base_accuracy": 0.941,
+      "prop_accuracy": 0.9552,
+      "base_leaves": 24332,
+      "prop_leaves": 18182
+    },
+    {
+      "split_seed": 4,
+      "base_accuracy": 0.9395,
+      "prop_accuracy": 0.9532,
+      "base_leaves": 24201,
+      "prop_leaves": 18688
+    }
+  ],
+  "splits_summary": {
+    "base_mean": 0.9401,
+    "base_std": 0.0012,
+    "prop_mean": 0.9542,
+    "prop_std": 0.0007,
+    "min_gain": 0.0132,
+    "max_gain": 0.016
+  }
+}

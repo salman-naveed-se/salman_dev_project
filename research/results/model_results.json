@@ -1,0 +1,39 @@
+{
+  "seed": 42,
+  "split": "80/20 stratified",
+  "train_rows": 464809,
+  "test_rows": 116203,
+  "averaging": "weighted",
+  "results": [
+    {
+      "key": "decision_tree",
+      "model": "Decision Tree (paper reproduction)",
+      "accuracy": 0.9389,
+      "precision": 0.9389,
+      "recall": 0.9389,
+      "f1": 0.9389,
+      "roc_auc": 0.9506,
+      "train_seconds": 9.07
+    },
+    {
+      "key": "naive_bayes",
+      "model": "Gaussian Naive Bayes (paper reproduction)",
+      "accuracy": 0.4598,
+      "precision": 0.6463,
+      "recall": 0.4598,
+      "f1": 0.4176,
+      "roc_auc": 0.781,
+      "train_seconds": 0.99
+    },
+    {
+      "key": "proposed_tree",
+      "model": "Proposed: Decision Tree + engineered distances",
+      "accuracy": 0.9531,
+      "precision": 0.9531,
+      "recall": 0.9531,
+      "f1": 0.9531,
+      "roc_auc": 0.9624,
+      "train_seconds": 12.32
+    }
+  ]
+}

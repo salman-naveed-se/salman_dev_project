@@ -1,0 +1,11 @@
+:host { display: flex; flex-direction: column; min-height: 100vh; }
+.topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1.5rem;
+  padding: .75rem 1.25rem; background: var(--pine); color: #fff; }
+.brand { color: #fff; font-family: Georgia, serif; font-size: 1.25rem; font-weight: 700; text-decoration: none; }
+nav { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; }
+nav a, nav .link { color: #fff; text-decoration: none; padding: .25rem 0; border-bottom: 2px solid transparent; }
+nav a.active, nav a:hover { border-bottom-color: var(--amber-light); }
+nav .link { background: none; border: none; font: inherit; cursor: pointer; text-decoration: underline; }
+.who { opacity: .85; font-size: .9rem; }
+main { flex: 1; width: 100%; max-width: 64rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+footer { padding: 1rem; text-align: center; font-size: .85rem; color: var(--ink-soft); border-top: 1px solid var(--line); }

@@ -1,0 +1,125 @@
+{
+  "rows": 581012,
+  "columns": 55,
+  "classes": {
+    "1": {
+      "name": "Spruce/Fir",
+      "count": 211840,
+      "share": 0.3646,
+      "means": {
+        "Elevation": 3128.6,
+        "Aspect": 156.1,
+        "Slope": 13.1,
+        "Horizontal_Distance_To_Hydrology": 270.6,
+        "Vertical_Distance_To_Hydrology": 42.2,
+        "Horizontal_Distance_To_Roadways": 2614.8,
+        "Hillshade_9am": 212.0,
+        "Hillshade_Noon": 223.4,
+        "Hillshade_3pm": 143.9,
+        "Horizontal_Distance_To_Fire_Points": 2009.3
+      }
+    },
+    "2": {
+      "name": "Lodgepole Pine",
+      "count": 283301,
+      "share": 0.4876,
+      "means": {
+        "Elevation": 2920.9,
+        "Aspect": 152.1,
+        "Slope": 13.6,
+        "Horizontal_Distance_To_Hydrology": 279.9,
+        "Vertical_Distance_To_Hydrology": 45.9,
+        "Horizontal_Distance_To_Roadways": 2429.5,
+        "Hillshade_9am": 213.8,
+        "Hillshade_Noon": 225.3,
+        "Hillshade_3pm": 143.0,
+        "Horizontal_Distance_To_Fire_Points": 2168.2
+      }
+    },
+    "3": {
+      "name": "Ponderosa Pine",
+      "count": 35754,
+      "share": 0.0615,
+      "means": {
+        "Elevation": 2394.5,
+        "Aspect": 176.4,
+        "Slope": 20.8,
+        "Horizontal_Distance_To_Hydrology": 210.3,
+        "Vertical_Distance_To_Hydrology": 62.4,
+        "Horizontal_Distance_To_Roadways": 943.9,
+        "Hillshade_9am": 201.9,
+        "Hillshade_Noon": 215.8,
+        "Hillshade_3pm": 140.4,
+        "Horizontal_Distance_To_Fire_Points": 911.0
+      }
+    },
+    "4": {
+      "name": "Cottonwood/Willow",
+      "count": 2747,
+      "share": 0.0047,
+      "means": {
+        "Elevation": 2223.9,
+        "Aspect": 137.1,
+        "Slope": 18.5,
+        "Horizontal_Distance_To_Hydrology": 106.9,
+        "Vertical_Distance_To_Hydrology": 41.2,
+        "Horizontal_Distance_To_Roadways": 914.2,
+        "Hillshade_9am": 228.3,
+        "Hillshade_Noon": 217.0,
+        "Hillshade_3pm": 111.4,
+        "Horizontal_Distance_To_Fire_Points": 859.1
+      }
+    },
+    "5": {
+      "name": "Aspen",
+      "count": 9493,
+      "share": 0.0163,
+      "means": {
+        "Elevation": 2787.4,
+        "Aspect": 139.3,
+        "Slope": 16.6,
+        "Horizontal_Distance_To_Hydrology": 212.4,
+        "Vertical_Distance_To_Hydrology": 50.6,
+        "Horizontal_Distance_To_Roadways": 1349.8,
+        "Hillshade_9am": 223.5,
+        "Hillshade_Noon": 219.0,
+        "Hillshade_3pm": 121.9,
+        "Horizontal_Distance_To_Fire_Points": 1577.7
+      }
+    },
+    "6": {
+      "name": "Douglas-fir",
+      "count": 17367,
+      "share": 0.0299,
+      "means": {
+        "Elevation": 2419.2,
+        "Aspect": 180.5,
+        "Slope": 19.0,
+        "Horizontal_Distance_To_Hydrology": 159.9,
+        "Vertical_Distance_To_Hydrology": 45.4,
+        "Horizontal_Distance_To_Roadways": 1037.2,
+        "Hillshade_9am": 192.8,
+        "Hillshade_Noon": 209.8,
+        "Hillshade_3pm": 148.3,
+        "Horizontal_Distance_To_Fire_Points": 1055.4
+      }
+    },
+    "7": {
+      "name": "Krummholz",
+      "count": 20510,
+      "share": 0.0353,
+      "means": {
+        "Elevation": 3361.9,
+        "Aspect": 153.2,
+        "Slope": 14.3,
+        "Horizontal_Distance_To_Hydrology": 357.0,
+        "Vertical_Distance_To_Hydrology": 69.5,
+        "Horizontal_Distance_To_Roadways": 2738.3,
+        "Hillshade_9am": 217.0,
+        "Hillshade_Noon": 221.7,
+        "Hillshade_3pm": 134.9,
+        "Horizontal_Distance_To_Fire_Points": 2070.0
+      }
+    }
+  }
+}

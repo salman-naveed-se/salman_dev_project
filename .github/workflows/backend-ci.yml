@@ -1,0 +1,73 @@
+# Pipeline 1: independent PHP backend CI. Runs ONLY when backend files change.
+name: Backend CI (PHP)
+
+on:
+  push:
+    branches: [main, develop, "feature/**"]
+    paths: ["backend-php/**", ".github/workflows/backend-ci.yml"]
+  pull_request:
+    branches: [main, develop]
+    paths: ["backend-php/**", ".github/workflows/backend-ci.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: backend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: backend-php
+
+jobs:
+  build-test:
+    name: Composer, php -l, PHPStan, PHPUnit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up PHP 8.6
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.6"
+          extensions: pdo_sqlite, pdo_mysql, mbstring, json
+          coverage: none
+          tools: composer:v2
+
+      - name: Validate composer.json
+        run: composer validate --strict
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: composer-${{ hashFiles('backend-php/composer.lock') }}
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Syntax check (php -l)
+        run: find public src tests -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Static analysis (PHPStan)
+        run: vendor/bin/phpstan analyse --no-progress --error-format=github
+
+      - name: Unit + integration tests (PHPUnit)
+        run: vendor/bin/phpunit --log-junit build/phpunit-junit.xml --testdox
+
+      - name: Package production build
+        if: success()
+        run: |
+          composer install --no-dev --optimize-autoloader --no-interaction --no-progress
+          mkdir -p build
+          tar -czf build/backend-php-${{ github.sha }}.tar.gz composer.json composer.lock public src models data vendor docker Dockerfile
+
+      - name: Archive build artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-php-build
+          path: |
+            backend-php/build/*.tar.gz
+            backend-php/build/phpunit-junit.xml
+          retention-days: 14

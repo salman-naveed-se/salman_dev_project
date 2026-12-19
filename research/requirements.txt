@@ -1,0 +1,7 @@
+# Research environment (training + evaluation). Exact versions used for the reported results, Python 3.13.
+scikit-learn==1.10.0
+scipy==1.18.1
+pandas==3.1.2
+numpy==2.5.5
+matplotlib==3.11.2
+joblib==1.6.0

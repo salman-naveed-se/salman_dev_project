@@ -1,0 +1,7 @@
+{
+  "citation": "D. T. Muhamediyeva, L. U. Safarova, S. S. Nabiyeva, \"Solving the problem of classifying forest cover types based on soil characteristics\", Proc. SPIE 13065, 2024. https://doi.org/10.1117/12.3024969",
+  "dataset": "Covertype (scikit-learn 'covtype'), 581,012 rows x 55 columns",
+  "model": "Decision Tree",
+  "metrics": { "accuracy": null, "precision": null, "recall": null, "f1": null, "roc_auc": null },
+  "note": "TODO before submission: open the paper and type its reported values (0-1 scale) into 'metrics'. Left null on purpose, never guessed."
+}

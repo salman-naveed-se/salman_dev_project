@@ -1,0 +1,22 @@
+<header class="topbar">
+  <a class="brand" routerLink="/">Forest Cover Type</a>
+  <nav aria-label="Main">
+    <a routerLink="/predict" routerLinkActive="active">Predict</a>
+    <a routerLink="/catalog" routerLinkActive="active">Catalog</a>
+    <a routerLink="/records" routerLinkActive="active">Records</a>
+    @if (auth.user(); as user) {
+      <a routerLink="/submissions" routerLinkActive="active">My submissions</a>
+      <span class="who">{{ user.name }}</span>
+      <button type="button" class="link" (click)="logout()">Log out</button>
+    } @else {
+      <a routerLink="/login" routerLinkActive="active">Log in</a>
+      <a routerLink="/register" routerLinkActive="active">Register</a>
+    }
+  </nav>
+</header>
+<main>
+  <router-outlet />
+</main>
+<footer>
+  BSSE Semester VII DevOps capstone · Angular + PHP 8 · Docker · GitHub Actions · AWS EC2 · Ansible
+</footer>

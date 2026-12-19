@@ -1,0 +1,32 @@
+# Rendered by the Nginx image at start-up (envsubst fills ${BACKEND_UPSTREAM}).
+server {
+    listen 80;
+    server_name _;
+    root /usr/share/nginx/html;
+    server_tokens off;
+
+    # REST API -> PHP backend container over the Compose bridge network.
+    location /api/ {
+        proxy_pass ${BACKEND_UPSTREAM};
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # Runtime config must never be cached.
+    location = /config.json {
+        add_header Cache-Control "no-store";
+    }
+
+    # Hashed bundles can be cached for a long time.
+    location ~* \.(js|css|ico|png|svg|woff2?)$ {
+        expires 30d;
+        add_header Cache-Control "public, immutable";
+    }
+
+    # Angular client-side routes (/catalog/3, /predict, ...) all load index.html.
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
